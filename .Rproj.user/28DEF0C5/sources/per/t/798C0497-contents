@@ -1,0 +1,122 @@
+# =========================================================================
+# ESQUEMA DE DECISIONES
+# Qué decide cada paso de las funciones (no es código ejecutable).
+#   DECISIÓN = regla que adopta la función
+#   ⚠️       = dónde puede dar un resultado incorrecto SIN avisar
+# =========================================================================
+
+
+
+# =========================================================================
+# reordenar_por_caso()
+# =========================================================================
+
+# 0. CONTROL DE COLUMNAS
+#   DECISIÓN: si falta una columna, la función frena.
+
+# 1. PREPARAR LA BASE
+#   DECISIÓN: solo se sacan los duplicados EXACTOS (iguales en todas las columnas).
+#     ⚠️ Una prueba cargada dos veces con alguna diferencia (otra fecha de
+#        carga, otro id de registro) queda dos veces.
+#   DECISIÓN: una técnica que no está en el diccionario conserva su nombre original.
+#     ⚠️ Esa prueba no entra en ningún grupo de clasificación (Chagas, sífilis):
+#        se ignora. Solo queda el aviso.
+#   DECISIÓN: el resultado se clasifica por cómo EMPIEZA el texto, en el orden
+#             de patrones_resultado. Gana el primer patrón que coincide.
+#   DECISIÓN: distingue mayúsculas: "REACTIVO" no es "Reactivo" (queda "REVISAR").
+#   DECISIÓN: un resultado que no coincide con ningún patrón queda "REVISAR".
+
+# 2. TABLA DE CASOS
+#   DECISIÓN: el caso se identifica por id_evento_caso.
+#     ⚠️ Las filas con id_evento_caso vacío se juntan en un único "caso NA".
+#   DECISIÓN: si una variable de cols_caso cambia dentro del caso, frena.
+#   DECISIÓN: fecha_ref = la fecha MÁS TEMPRANA de col_fecha_ref dentro del caso.
+#     ⚠️ Si esa fecha vino vacía o mal leída en la limpieza, fecha_ref queda NA
+#        y el caso desaparece del filtro por año de los indicadores.
+
+# 3. MUESTRAS
+#   DECISIÓN: entra toda fila que tenga técnica o algún resultado.
+#   DECISIÓN: una fila con resultado pero sin técnica pasa a llamarse "SinPrueba".
+#     ⚠️ En Chagas y sífilis no entra en ningún grupo; en VIH sí cuenta.
+#   DECISIÓN: una muestra = misma fecha de toma + mismas cols_muestra.
+#     ⚠️ Dos muestras distintas del mismo día y tipo se cuentan como una.
+#     ⚠️ La misma muestra con el texto distinto ("Suero" / "Suero ") se cuenta
+#        como dos.
+
+# 4. A LO ANCHO
+#   DECISIÓN: si una prueba se repite en la misma muestra, los valores se unen
+#             con ";" (no se elige uno).
+#   DECISIÓN: una prueba presente con el dato vacío queda "Sin dato".
+#   DECISIÓN: n_pruebas cuenta FILAS con laboratorio, no pruebas distintas.
+
+# 5. UNIR
+#   DECISIÓN: ningún caso se pierde. Sin laboratorio = 0 muestras y 0 pruebas.
+
+# 6. AVISOS
+#   DECISIÓN: los avisos informan pero no frenan.
+#     ⚠️ Si se corre desde Quarto con include: false, los avisos no se ven.
+
+
+
+# =========================================================================
+# FUNCIONES DE CLASIFICACIÓN
+# =========================================================================
+
+# AYUDANTES ---------------------------------------------------------------
+
+# hay_valor()
+#   DECISIÓN: busca el texto DENTRO de la celda: "Negativo;Positivo" cuenta
+#             como positivo y también como negativo.
+
+# resultado_grupo()
+#   DECISIÓN: mira TODAS las muestras del caso juntas, sin importar la fecha.
+#   DECISIÓN: un positivo gana sobre cualquier cantidad de negativos.
+#     ⚠️ Un positivo viejo pesa igual que uno reciente.
+#   DECISIÓN: "Indeterminado", "No procesada" y "Sin dato" no cuentan: el grupo
+#             queda como si no tuviera pruebas (NA).
+#   DECISIÓN: busca las columnas por el nombre exacto (respeta mayúsculas).
+#     ⚠️ Un error de tipeo en grupos_ch o tipos_sf deja ese grupo siempre
+#        vacío, sin aviso.
+
+
+# CHAGAS EN EMBARAZADAS ---------------------------------------------------
+#   DECISIÓN: dos técnicas del mismo grupo = UNA serología.
+#   DECISIÓN: confirmado = método directo positivo, o 2 o más grupos de
+#             serología positivos.
+#   DECISIÓN: con 2 grupos positivos y 2 negativos, gana confirmado.
+#   DECISIÓN: con una sola serología positiva queda "A revisar".
+#     ⚠️ No cuenta como reactiva en la prevalencia materna.
+
+
+# CHAGAS CONGÉNITO --------------------------------------------------------
+#   DECISIÓN: el estadio clínico manda sobre el laboratorio.
+#     ⚠️ Se compara el texto exacto: si lo cargado difiere en algo, no
+#        coincide y no hay aviso.
+#   DECISIÓN: la edad se mide desde el nacimiento; si falta, desde
+#             col_fecha_edad (aproximación).
+#   DECISIÓN: se mira si la ÚLTIMA muestra es posterior al corte.
+#     ⚠️⚠️ Las serologías se cuentan de TODAS las muestras. Una serología
+#          positiva ANTES del corte (anticuerpos maternos) cuenta igual que
+#          una posterior. Un bebé positivo al mes y negativo a los 11 meses
+#          sale CONFIRMADO en lugar de descartado (salvo que el estadio
+#          clínico lo descarte).
+#   DECISIÓN: un método directo positivo confirma a cualquier edad.
+#   DECISIÓN: antes del corte y sin directo positivo queda "Sospechoso".
+#   DECISIÓN: sin fecha de muestra queda "A revisar".
+
+
+# SÍFILIS -----------------------------------------------------------------
+#   DECISIÓN: confirmado = treponémica y no treponémica positivas, aunque
+#             sean de muestras distintas.
+#   DECISIÓN: un solo tipo positivo = "Probable".
+#   ⚠️ En congénita usa el mismo criterio que en embarazadas: los recién
+#      nacidos con anticuerpos maternos pueden salir confirmados, y eso
+#      sobreestima la tasa de sífilis congénita.
+
+
+# VIH ---------------------------------------------------------------------
+#   DECISIÓN: un positivo en cualquier técnica (aunque no tenga técnica
+#             cargada) = "Positivo".
+#   DECISIÓN: prioridad Positivo > Sin laboratorio > Indeterminado > Negativo.
+#   ⚠️ En congénito no se excluyen los anticuerpos maternos (hasta los 18
+#      meses): la TMI queda sobreestimada.

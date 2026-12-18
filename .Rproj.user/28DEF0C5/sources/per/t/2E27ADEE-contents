@@ -1,0 +1,169 @@
+/* =========================================================================
+   ESTILO DEL INFORME (HTML)
+   Controla el documento: franja de título, letra, títulos, tablas, notas.
+   Los colores de gráficos y mapas están en script/02_estilos.R:
+   usar los mismos códigos en los dos archivos.
+   ========================================================================= */
+
+
+/* 1. Paleta --------------------------------------------------------------- */
+/* La misma que 02_estilos.R                                                 */
+:root {
+  --principal:   #1d3557;   /* color_principal: franja y títulos */
+  --secundario:  #457b9d;   /* color_secundario: subtítulos y detalles */
+  --gris:        #6c757d;   /* notas y textos secundarios */
+  --fondo-suave: #eef3f7;   /* fondos de encabezados de tabla y recuadros */
+  --texto:       #212529;
+  --fuente:      Arial, Helvetica, sans-serif;   /* viene con el sistema */
+}
+
+
+/* 2. Letra y texto general ------------------------------------------------- */
+body {
+  font-family: var(--fuente);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--texto);
+}
+
+
+/* 3. Franja de título (title-block-banner en el YAML) ---------------------- */
+.quarto-title-banner {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.quarto-title-banner .title {
+  font-weight: 700;
+  font-size: 2.2rem;
+}
+
+.quarto-title-banner .subtitle {        /* subtítulo de la franja */
+  color: #ffffff !important;            /* color del subtítulo: cambiar acá */
+  font-weight: 400;
+  opacity: 0.85;                        /* un poco más suave que el título */
+  border-left: none;
+  padding-left: 0;
+}
+
+
+/* 4. Títulos de sección ---------------------------------------------------- */
+h1, h2, h3 {
+  font-family: var(--fuente);
+}
+
+h1 {                                    /* VIH, Sífilis, Chagas... */
+  color: var(--principal);
+  font-weight: 700;
+  border-bottom: 3px solid var(--principal);
+  padding-bottom: 0.3rem;
+  margin-top: 3rem;
+}
+
+h2 {                                    /* cada indicador: V1, S1, C5... */
+  color: var(--secundario);
+  font-weight: 700;
+  margin-top: 2.2rem;
+}
+
+
+/* 5. Índice lateral ------------------------------------------------------ */
+#TOC a,
+#toc-title {
+  color: var(--gris);
+}
+
+#TOC a.active {
+  color: var(--principal);
+  font-weight: 700;
+  border-left-color: var(--principal);
+}
+
+
+/* 6. Recuadro de notas (callout) ---------------------------------------- */
+.callout-note {
+  border-left-color: var(--secundario) !important;
+  background-color: var(--fondo-suave);
+}
+
+.callout-note .callout-header {
+  background-color: var(--fondo-suave) !important;
+  color: var(--principal);
+}
+
+
+/* 7. Párrafo inicial (.lead) --------------------------------------------- */
+/* El primer párrafo del informe, con una línea de color a la izquierda.     */
+/* font-size: tamaño de la letra (1rem = el mismo que el resto del texto).    */
+/* div.lead: solo el bloque ::: {.lead} del informe. Quarto también le pone  */
+/* la clase "lead" al subtítulo de la franja, y no queremos tocarlo.          */
+div.lead {
+  font-size: 1rem !important;
+  font-weight: 400 !important;
+  line-height: 1.7;
+  color: var(--texto);
+  border-left: 4px solid var(--principal);
+  padding: 0.4rem 0 0.4rem 1rem;
+  margin: 1.5rem 0 2rem 0;
+}
+
+
+/* 8. Títulos numerados: Tabla 1., Gráfico 1., Mapa 1. --------------------- */
+/* Los arma Quarto (crossref en el YAML). Un solo estilo para los tres.       */
+.quarto-float-caption,
+figcaption,
+caption {
+  text-align: left !important;
+  caption-side: top;
+  color: var(--principal) !important;
+  font-family: var(--fuente);
+  font-size: 1rem !important;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 0 0 0.5rem 0 !important;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid var(--fondo-suave);
+}
+
+.quarto-float {                          /* cada tabla, gráfico o mapa */
+  margin-top: 1.5rem;
+  margin-bottom: 2.2rem;
+}
+
+
+/* 9. Tablas (gt) ----------------------------------------------------------- */
+/* gt trae su propio estilo: !important hace que mande el de este archivo.   */
+.gt_table {
+  font-family: var(--fuente) !important;
+}
+
+.gt_col_heading,
+.gt_column_spanner {                     /* encabezados de columna */
+  background-color: var(--fondo-suave) !important;
+  color: var(--principal) !important;
+  font-weight: 700 !important;
+}
+
+.gt_sourcenote {                         /* notas y fuente al pie */
+  color: var(--gris) !important;
+  font-size: 0.8rem !important;
+  line-height: 1.4 !important;
+}
+
+
+/* 10. Gráficos y mapas -------------------------------------------------- */
+.cell-output-display img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.leaflet-container {                     /* mapa interactivo */
+  font-family: var(--fuente);
+}
+
+
+/* 11. Enlaces -------------------------------------------------------------- */
+a {
+  color: var(--secundario);
+}

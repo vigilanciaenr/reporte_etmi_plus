@@ -1,0 +1,346 @@
+---
+title: "Informe de indicadores ETMI Plus"
+subtitle: "VIH, sífilis y Chagas en embarazadas y niños"
+date: today
+date-format: long
+lang: es
+title-block-banner: "#1d3557"         # franja de color arriba (color_principal)
+title-block-banner-color: "#ffffff"   # texto blanco sobre la franja
+
+# Títulos numerados: Tabla 1., Gráfico 1., Mapa 1. ---------------------------
+# Quarto numera solo, en orden de aparición. "Mapa" es un tipo nuevo (custom).
+# En el texto se citan con @tbl-..., @fig-... y @map-... (ej.: @tbl-s1 → "Tabla 3").
+crossref:
+  fig-title: "Gráfico"         # en vez de "Figura"
+  fig-prefix: "Gráfico"        # cómo se cita en el texto
+  tbl-title: "Tabla"
+  tbl-prefix: "Tabla"
+  title-delim: "."             # "Tabla 1." en lugar de "Tabla 1:"
+  custom:
+    - kind: float
+      key: map                 # los mapas se etiquetan #map-...
+      reference-prefix: "Mapa"
+      caption-location: top    # título arriba
+
+format:
+  html:
+    css: estilo.css
+    toc: true
+    toc-title: "Contenido"
+    toc-depth: 2
+    number-sections: false
+    embed-resources: true
+    fig-width: 8
+    fig-height: 5
+    fig-cap-location: top      # títulos de gráficos arriba
+    tbl-cap-location: top      # títulos de tablas arriba
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: preparacion
+#| include: false
+
+# Carga todo el procesamiento, en orden. Si algo falla, el error aparece acá.
+library(here)
+
+source(here("script", "00_EDITAR_parametros.R"))
+source(here("script", "01_librerias.R"))
+source(here("script", "02_estilos.R"))
+source(here("script", "02_funcion_multiregistro.R"))
+source(here("script", "02_funcion_clasificacion.R"))
+source(here("script", "03_importacion_limpieza.R"))
+source(here("script", "04_procesamiento.R"))
+source(here("script", "05_tablas.R"))
+source(here("script", "06_graficos.R"))
+source(here("script", "07_mapas.R"))
+
+# Valores provinciales para citar en el texto: una fila por indicador
+prov <- indicadores |>
+  filter(departamento_residencia == "Total provincial")
+
+# En el texto, los decimales se escriben con coma
+options(OutDec = ",")
+```
+
+```{=html}
+<!-- =====================================================================
+     CÓMO SE ARMA CADA TABLA, GRÁFICO O MAPA
+     Un bloque ::: { #tipo-nombre } con el objeto adentro. La ÚLTIMA línea
+     del bloque es el título; Quarto le agrega "Tabla N.", "Gráfico N." o
+     "Mapa N." y lo pone arriba.
+       #tbl-...  tablas      #fig-...  gráficos      #map-...  mapas
+     El nombre después del guion no se puede repetir.
+     ===================================================================== -->
+```
+
+::: lead
+Este informe presenta los indicadores de la iniciativa ETMI Plus para la eliminación de la transmisión maternoinfantil del VIH, la sífilis y la enfermedad de Chagas en `r provincia_analisis` durante `r anio_analisis`. Se elaboró con las notificaciones de embarazadas y niños expuestos al Sistema Nacional de Vigilancia de la Salud (SNVS 2.0), con datos provisorios al `r fecha_extraccion`, y con los nacidos vivos de las estadísticas vitales (DEIS). Para cada indicador se presentan su numerador, su denominador y su valor, a nivel provincial y, cuando la cantidad de casos lo permite, por departamento o por región sanitaria.
+:::
+
+# Introducción
+
+Los códigos, nombres y metas de los indicadores son los de la *Guía de indicadores ETMI Plus — nivel provincial*.
+
+**Fuentes de datos.** Los casos provienen del Sistema Nacional de Vigilancia de la Salud (SNVS 2.0): notificaciones de embarazadas y de niños expuestos, con sus resultados de laboratorio. Los nacidos vivos provienen de las estadísticas vitales (DEIS).
+
+**Cómo leer los indicadores.** Cada indicador se presenta con su numerador (n), su denominador (N) y su valor. El valor solo no alcanza: un mismo porcentaje puede corresponder a 1 caso sobre 24 o a 42 sobre 1.000, y en el primer caso un solo caso más o menos cambia el resultado varios puntos.
+
+::: callout-note
+## Limitaciones de los datos
+
+- Las bases incluyen solo a las embarazadas **notificadas** al SNVS. Los indicadores de realización de pruebas (V3, S2 y C1) subestiman la cobertura real.
+- Cuando la guía pide como denominador a las embarazadas en atención prenatal o con prueba realizada, se usan los **nacidos vivos** como aproximación. Cada tabla lo aclara en su nota.
+- Los indicadores de transmisión (V1 y C5) se calculan solo con los niños con **diagnóstico cerrado**. Si muchos niños siguen en estudio, el valor puede cambiar cuando se cierren los seguimientos.
+:::
+
+# Resumen de indicadores
+
+La @tbl-resumen reúne los nueve indicadores a nivel provincial, con su numerador, su denominador y su valor que fija la guía.
+
+::: {#tbl-resumen}
+```{r}
+tabla_resumen
+```
+
+Indicadores ETMI Plus de VIH, sífilis y Chagas: numerador, denominador, valor y meta. Total provincial. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+# VIH
+
+Los indicadores de VIH se presentan a nivel provincial.
+
+## V1. Tasa de transmisión maternoinfantil del VIH
+
+Mide la proporción de niños nacidos de mujeres con VIH que adquirieron la infección. Es un indicador de impacto. En `r anio_analisis` se registraron `r prov$n[prov$codigo == "V1"]` niños con VIH sobre `r prov$N[prov$codigo == "V1"]` nacidos de madres con VIH con diagnóstico cerrado (TMI: `r prov$valor[prov$codigo == "V1"]` %) (@tbl-v1).
+
+::: {#tbl-v1}
+```{r}
+tabla_v1
+```
+
+V1. Tasa de transmisión maternoinfantil (TMI) del VIH (%). Total provincial. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+## V3. Realización de la prueba del VIH en la atención prenatal
+
+Mide la proporción de embarazadas con prueba de VIH realizada. Se registraron `r format(prov$n[prov$codigo == "V3"], big.mark = ".")` embarazadas con prueba sobre `r format(prov$N[prov$codigo == "V3"], big.mark = ".")` nacidos vivos (`r prov$valor[prov$codigo == "V3"]` %) (@tbl-v3).
+
+::: {#tbl-v3}
+```{r}
+tabla_v3
+```
+
+V3. Realización de la prueba del VIH en la atención prenatal en embarazadas (%). Total provincial. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+## V19. Prevalencia materna del VIH
+
+Es la proporción de embarazadas con infección por VIH. Se detectaron `r prov$n[prov$codigo == "V19"]` embarazadas con VIH (`r prov$valor[prov$codigo == "V19"]` %) (@tbl-v19).
+
+::: {#tbl-v19}
+```{r}
+tabla_v19
+```
+
+V19. Prevalencia materna del VIH (%). Total provincial. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+El @map-vih-emb muestra en qué departamentos residen las embarazadas con VIH detectadas. No muestra el riesgo de cada departamento: muestra dónde están los casos.
+
+::: {#map-vih-emb}
+```{r}
+#| fig-height: 7
+mapa_vih_emb_casos
+```
+
+Embarazadas con VIH según departamento de residencia (casos). `r provincia_analisis`, `r anio_analisis`.
+:::
+
+# Sífilis
+
+Los indicadores de sífilis se presentan por departamento, con una fila de total provincial.
+
+## S1. Tasa de casos de sífilis congénita
+
+Es un indicador de impacto. Mide los casos de sífilis congénita, incluidos los mortinatos asociados, en relación con los nacidos vivos. En este informe se expresa por 1.000 nacidos vivos; la guía lo expresa por 100.000. En `r anio_analisis` se registraron `r prov$n[prov$codigo == "S1"]` casos, con una tasa provincial de `r prov$valor[prov$codigo == "S1"]` por 1.000 nacidos vivos (@tbl-s1 y @fig-s1).
+
+::: {#tbl-s1}
+```{r}
+tabla_s1
+```
+
+S1. Tasa de casos de sífilis congénita (por 1.000 nacidos vivos) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+::: {#fig-s1}
+```{r}
+graf_s1
+```
+
+S1. Tasa de casos de sífilis congénita (por 1.000 nacidos vivos) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+Por departamento hay pocos casos, y un caso más o menos cambia mucho la tasa. Por eso el @map-s1 agrupa los departamentos por región sanitaria.
+
+::: {#map-s1}
+```{r}
+#| fig-height: 7
+mapa_s1_region
+```
+
+S1. Tasa de casos de sífilis congénita (por 1.000 nacidos vivos) según región sanitaria de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+## S2. Realización de la prueba de sífilis en la atención prenatal
+
+Mide la proporción de embarazadas con prueba de sífilis realizada. A nivel provincial, el valor es `r prov$valor[prov$codigo == "S2"]` % (@tbl-s2).
+
+::: {#tbl-s2}
+```{r}
+tabla_s2
+```
+
+S2. Realización de la prueba de sífilis en la atención prenatal (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+## S6. Prevalencia materna de la sífilis
+
+Es la proporción de embarazadas con sífilis detectada, confirmada o probable. Se detectaron `r prov$n[prov$codigo == "S6"]` embarazadas con sífilis (`r prov$valor[prov$codigo == "S6"]` %) (@tbl-s6, @fig-s6 y @map-s6).
+
+::: {#tbl-s6}
+```{r}
+tabla_s6
+```
+
+S6. Prevalencia materna de la sífilis (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+::: {#fig-s6}
+```{r}
+graf_s6
+```
+
+S6. Prevalencia materna de la sífilis (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+::: {#map-s6}
+```{r}
+#| fig-height: 7
+mapa_s6
+```
+
+S6. Prevalencia materna de la sífilis (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+# Chagas
+
+Los indicadores de Chagas se presentan por departamento, con una fila de total provincial.
+
+## C1. Cobertura de tamizaje de Chagas en embarazadas
+
+Mide la proporción de embarazadas con serología para *T. cruzi* realizada. A nivel provincial, el valor es `r prov$valor[prov$codigo == "C1"]` % (@tbl-c1).
+
+::: {#tbl-c1}
+```{r}
+tabla_c1
+```
+
+C1. Cobertura de tamizaje de Chagas en embarazadas (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+## C2. Prevalencia materna de infección por *T. cruzi*
+
+Es la proporción de embarazadas con serología reactiva para *T. cruzi*. Se detectaron `r prov$n[prov$codigo == "C2"]` embarazadas con serología reactiva (`r prov$valor[prov$codigo == "C2"]` %) (@tbl-c2, @fig-c2 y @map-c2).
+
+::: {#tbl-c2}
+```{r}
+tabla_c2
+```
+
+C2. Prevalencia materna de infección por *T. cruzi* (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+::: {#fig-c2}
+```{r}
+graf_c2
+```
+
+C2. Prevalencia materna de infección por *T. cruzi* (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+::: {#map-c2}
+```{r}
+#| fig-height: 7
+mapa_c2
+```
+
+C2. Prevalencia materna de infección por *T. cruzi* (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+## C5. Tasa de Chagas congénito
+
+Es un indicador de impacto: mide la proporción de niños nacidos de madres con *T. cruzi* que adquirieron la infección. En congénito, la serología se considera a partir de los `r meses_corte_ch` meses de vida, porque antes puede detectar anticuerpos de la madre. Se registraron `r prov$n[prov$codigo == "C5"]` casos confirmados sobre `r prov$N[prov$codigo == "C5"]` niños con diagnóstico cerrado (@tbl-c5 y @map-c5).
+
+::: {#tbl-c5}
+```{r}
+tabla_c5
+```
+
+C5. Tasa de Chagas congénito (transmisión vertical) (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+::: {#map-c5}
+```{r}
+#| fig-height: 7
+mapa_c5_region
+```
+
+C5. Tasa de Chagas congénito (transmisión vertical) (%) según región sanitaria de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+# Casos congénitos en el año
+
+El @fig-acumulado muestra los casos congénitos confirmados de los tres eventos, acumulados mes a mes según la fecha de apertura del caso.
+
+::: {#fig-acumulado}
+```{r}
+graf_cg_casos_acum_interactivo
+```
+
+Casos confirmados de sífilis congénita, Chagas congénito y VIH congénito acumulados por mes de apertura del caso. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+# Mapa interactivo de prevalencias maternas
+
+El @map-interactivo permite explorar las prevalencias maternas de sífilis (S6) y de *T. cruzi* (C2) por departamento.
+
+::: {#map-interactivo}
+```{r}
+mapa_interactivo_prevalencias
+```
+
+S6. Prevalencia materna de la sífilis y C2. Prevalencia materna de infección por *T. cruzi* (%) según departamento de residencia. `r provincia_analisis`, `r anio_analisis`.
+:::
+
+# Calidad del registro
+
+La @tbl-completitud muestra, para cada variable, el porcentaje de registros con dato en cada base del SNVS. Las variables con menor completitud limitan la confianza en los indicadores que dependen de ellas.
+
+::: {#tbl-completitud}
+```{r}
+tabla_completitud_semaforo
+```
+
+Completitud del registro por variable según evento y población (% de registros con dato). Bases del SNVS 2.0 sin filtrar por año ni provincia.
+:::
+
+# Notas metodológicas
+
+- **Clasificación de casos.** Los casos se clasifican a partir de los resultados de laboratorio y después se combinan con la clasificación manual cargada por los equipos de salud en el SNVS.
+- **Chagas congénito.** Se confirma con un método directo positivo a cualquier edad, o con dos grupos de serología positivos a partir de los `r meses_corte_ch` meses. Se descarta con dos grupos de serología negativos a partir de esa edad.
+- **Sífilis congénita.** El criterio de laboratorio es provisorio: es el mismo que se usa en embarazadas.
+- **Fecha de referencia.** Cada caso se asigna al año y al mes de su fecha de apertura en el SNVS, es decir, de cuándo se notificó.

@@ -1,0 +1,26 @@
+{
+    "id": "9A3EB499",
+    "path": "~/2026/reporte_etmi_plus/script/00_EDITAR_parametros.R",
+    "project_path": "script/00_EDITAR_parametros.R",
+    "type": "r_source",
+    "hash": "293506113",
+    "contents": "",
+    "dirty": false,
+    "created": 1796850665641.0,
+    "source_on_save": false,
+    "relative_order": 5,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "16,34",
+        "scrollLine": "0"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1796850672,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1796850672378,
+    "read_only": false,
+    "read_only_alternatives": []
+}
